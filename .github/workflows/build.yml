@@ -10,8 +10,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Unzip project
-        run: unzip -q "$(ls ZoneArena*.zip | sort -V | tail -n 1)"
+      - name: Find project
+        run: |
+          zip=$(find . -iname '*.zip' -not -path './.git/*' | sort -V | tail -n 1)
+          if [ -n "$zip" ]; then unzip -qo "$zip"; fi
+          dir=$(find . -name 'settings.gradle*' -not -path './.git/*' -printf '%h\n' | head -n 1)
+          if [ -z "$dir" ]; then
+            echo "No project found. Files in repo:"
+            find . -not -path './.git*'
+            exit 1
+          fi
+          echo "PROJECT=$dir" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v4
         with:
@@ -23,10 +32,10 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build debug APK
-        working-directory: FocusApp
+        working-directory: ${{ env.PROJECT }}
         run: gradle assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: ZoneArena-debug-apk
-          path: FocusApp/app/build/outputs/apk/debug/*.apk
+          path: ${{ env.PROJECT }}/app/build/outputs/apk/debug/*.apk
