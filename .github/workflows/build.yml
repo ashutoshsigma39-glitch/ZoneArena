@@ -10,6 +10,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Unzip project
+        run: unzip -q ZoneArena-v12-github.zip
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -20,9 +23,10 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build debug APK
+        working-directory: FocusApp
         run: gradle assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: ZoneArena-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: FocusApp/app/build/outputs/apk/debug/*.apk
